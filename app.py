@@ -1,5 +1,6 @@
 from flask import Flask, request, jsonify
 import re
+import os
 
 app = Flask(__name__)
 
@@ -33,7 +34,7 @@ def analyze_sentiment(clause):
     else:
         return "neutral", 0.5
 
-# ── CLAUSE SPLIT ───────────────────────────────────────
+# ── CLAUSE SPLITTER ────────────────────────────────────
 def split_into_clauses(text):
     conjunctions = ['but', 'however', 'although', 'though', 'and', 'while', 'yet']
     sentences = [text]
@@ -47,6 +48,11 @@ def split_into_clauses(text):
         sentences = new_sentences
 
     return sentences
+
+# ── HOME ROUTE (fix 404) ───────────────────────────────
+@app.route("/")
+def home():
+    return "Sentiment API is running ✅"
 
 # ── API ROUTE ──────────────────────────────────────────
 @app.route("/analyze", methods=["POST"])
@@ -70,6 +76,7 @@ def analyze():
         "results": results
     })
 
-# ── RUN ────────────────────────────────────────────────
+# ── RUN (IMPORTANT FOR RENDER) ─────────────────────────
 if __name__ == "__main__":
-    app.run(debug=True)
+    port = int(os.environ.get("PORT", 5000))
+    app.run(host="0.0.0.0", port=port)
